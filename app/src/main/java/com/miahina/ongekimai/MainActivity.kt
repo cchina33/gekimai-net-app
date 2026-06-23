@@ -357,7 +357,7 @@ class MainActivity : AppCompatActivity() {
             databaseEnabled = true
             useWideViewPort = true
             loadWithOverviewMode = true
-            setSupportMultipleWindows(false) // 複数ウィンドウをオフにしてみる
+            setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = true
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             // より一般的なUserAgentに更新
@@ -453,8 +453,17 @@ class MainActivity : AppCompatActivity() {
 
     private val myWebChromeClient = object : WebChromeClient() {
         override fun onCreateWindow(v: WebView?, isD: Boolean, isU: Boolean, r: Message?): Boolean {
+            val context = v?.context ?: return false
+            val newWebView = WebView(context)
+            newWebView.settings.javaScriptEnabled = true
+            newWebView.webChromeClient = this
+            newWebView.webViewClient = object : WebViewClient() {}
             val t = r?.obj as? WebView.WebViewTransport
-            if (t != null) { t.webView = v; r.sendToTarget(); return true }
+            if (t != null) {
+                t.webView = newWebView
+                r.sendToTarget()
+                return true
+            }
             return false
         }
     }
