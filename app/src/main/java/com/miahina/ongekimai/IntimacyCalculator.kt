@@ -12,6 +12,7 @@ object IntimacyCalculator {
      * 指定レベルから次のレベルに上がるために必要なポイントを返す
      */
     fun getPointsForLevel(level: Int): Double {
+        if (level < 0) return 0.0
         val hundred = level / 100
         val tens = (level % 100) / 10
         
@@ -45,6 +46,7 @@ object IntimacyCalculator {
      * 小: 6pt / 900マニー
      */
     fun calculateRequiredItems(points: Double): ItemRequirement {
+        if (points <= 0.0) return ItemRequirement(0, 0, 0, 0)
         val p = ceil(points).toInt()
         
         var big = p / 200

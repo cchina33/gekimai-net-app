@@ -4,13 +4,14 @@
     <string name="btn_jewedrops_text">ジュエル+しずく数取得</string>
     <string name="btn_playcount_text">プレイ履歴集計</string>
     <string name="btn_scorelog_text">ScoreLog登録</string>
+    <string name="btn_chunithm_bookmarklet">CHUNITHM連携</string>
     <string name="btn_settings_text">設定</string>
     <string name="btn_ongekinet_text">オンゲキ-NET</string>
     <string name="btn_maimainet_text">maimai でらっくすNET</string>
     <string name="btn_crop_text">範囲選択撮影</string>
     <string name="btn_overprint_text">親密度解析</string>
     <string name="btn_reset_intimacy_text">データをリセット</string>
-    <string name="nav_header_subtitle">親密度解析 &amp; ツール</string>
+    <string name="nav_header_subtitle">ゲキチュウマイ NET &amp; 解析ツール</string>
     <string name="content_description_app_icon">App Icon</string>
     <string name="label_name">名前</string>
     <string name="label_current">現在</string>
@@ -19,7 +20,7 @@
     <string name="label_money">マニー</string>
     <string name="items_held_format">所持アイテム: 大 %1$d / 中 %2$d / 小 %3$d</string>
     <string name="money_held_format">所持マニー: %1$s</string>
-    <string name="total_report_format">総プレイ回数: %1$d回\n総使用金額: %2$d円</string>
+    <string name="total_report_format">総プレイ回数: %1$,d回\n総使用金額: %2$,d円</string>
     <string name="placeholder_date">----/--/--</string>
     <string name="placeholder_count">--回</string>
     <string name="placeholder_money_amount">---円</string>
@@ -29,7 +30,7 @@
     <string name="money_held_initial">所持マニー: 0</string>
     <string name="pref_about_title">このアプリについて</string>
     <string name="about_title">このアプリについて</string>
-    <string name="about_description">オンゲキ-NET/maimai NETの利用を補助する非公式ツールです。\n親密度の解析やプレイ履歴の集計などを行えます。</string>
+    <string name="about_description">オンゲキ-NET / maimai でらっくすNET / CHUNITHM-NET の利用を補助する非公式ツールです。\n親密度の解析やプレイ履歴の集計などを行えます。</string>
     <string name="github_url">https://github.com/cchina33/gekimai-net-app</string>
     <string name="version_format">バージョン %1$s</string>
     <string name="placeholder_version">Version 0.0.0</string>
@@ -38,7 +39,12 @@
     <string name="label_github_repository">GitHub リポジトリ</string>
     <string name="menu_ongeki">オンゲキ(WebView)</string>
     <string name="menu_maimai">maimai(WebView)</string>
+    <string name="menu_chunithm">チュウニズム(WebView)</string>
     <string name="menu_intimacy">親密度データ表</string>
+    <string name="action_home">ホーム</string>
+    <string name="action_forward">進む</string>
+    <string name="action_reload">再読み込み</string>
+    <string name="action_settings">設定</string>
     <string name="btn_daydream_calc">デイドリーム計算</string>
     <string name="daydream_calc_title">デイドリーム計算機</string>
     <string name="label_current_fairies">現在のフェアリーズ所持数 (0〜5)</string>
@@ -53,4 +59,10 @@
     <string name="update_btn_download">ダウンロード</string>
     <string name="update_btn_later">後で</string>
     <string name="update_toast_error">アップデート情報の取得に失敗しました</string>
+    <string name="update_latest_toast">最新バージョンです</string>
+    <string name="pref_check_update">アップデートを確認</string>
+    <string name="pref_chuni_bookmarklet_title">CHUNITHM ブックマークレット</string>
+    <string name="pref_chuni_bookmarklet_summary">chunirec等のブックマークレットを入力してください</string>
+    <string name="summary_configured">設定済み</string>
+    <string name="summary_not_configured">未設定</string>
 </resources>

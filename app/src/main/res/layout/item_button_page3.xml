@@ -9,6 +9,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_margin="4dp"
+        android:paddingHorizontal="6dp"
+        android:maxLines="2"
+        android:textSize="12sp"
         android:backgroundTint="#FF9800"
         android:text="@string/btn_crop_text" />
 
@@ -18,6 +21,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_margin="4dp"
+        android:paddingHorizontal="6dp"
+        android:maxLines="2"
+        android:textSize="12sp"
         android:backgroundTint="#9C27B0"
         android:text="@string/btn_overprint_text" />
 
@@ -27,6 +33,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_margin="4dp"
+        android:paddingHorizontal="6dp"
+        android:maxLines="2"
+        android:textSize="12sp"
         android:backgroundTint="#2196F3"
         android:text="@string/btn_daydream_calc" />
 </LinearLayout>

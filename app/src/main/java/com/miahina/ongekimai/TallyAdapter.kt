@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.miahina.ongekimai.databinding.ItemTallyResultBinding
+import java.util.Locale
 
 class TallyAdapter(private val resultList: List<TallyResult>) :
     RecyclerView.Adapter<TallyAdapter.ViewHolder>() {
@@ -23,8 +24,8 @@ class TallyAdapter(private val resultList: List<TallyResult>) :
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = resultList[position]
         holder.binding.tvDate.text = item.date
-        holder.binding.tvCount.text = "${item.count} 回"
-        holder.binding.tvCost.text = "${item.cost} 円"
+        holder.binding.tvCount.text = String.format(Locale.getDefault(), "%,d 回", item.count)
+        holder.binding.tvCost.text = String.format(Locale.getDefault(), "%,d 円", item.cost)
     }
 
     override fun getItemCount(): Int = resultList.size

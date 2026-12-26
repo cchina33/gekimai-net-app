@@ -10,8 +10,8 @@ data class IntimacyResult(
 )
 
 data class OverPrintData(
-    val friendly_data: List<IntimacyResult>,
-    val money_data: String,
+    val friendly_data: List<IntimacyResult> = emptyList(),
+    val money_data: String = "0",
     val item_big: Int = 0,
     val item_mid: Int = 0,
     val item_small: Int = 0

@@ -1,10 +1,11 @@
 {
-  "version_code": 3,
-  "version_name": "0.7.5-beta",
+  "version_code": 4,
+  "version_name": "0.8.0-beta",
   "download_url": "https://github.com/cchina33/gekimai-net-app/releases",
   "changelog": [
-    "あならいざもどき2の不具合の修正",
-    "",
-    ""
+    "CHUNITHM-NET (new.chunithm-net.com) を追加（メニュー切り替え・デフォルト起動・自動ログイン・プレイ履歴集計・ブックマークレット連携に対応）",
+    "WebViewの読み込み進捗バー、ホーム/進む/再読み込みメニュー、クラッシュ自動復帰、回転時の状態復元を追加",
+    "認証情報保存・バックアップ除外・SSL/ドメイン検証・ブックマークレット解析・通知処理の安定性とセキュリティを強化",
+    "UIの視認性向上（エッジツーエッジ対応・ツールバー配色改善・ボタンページインジケーター追加・設定からの手動アップデート確認）"
   ]
 }

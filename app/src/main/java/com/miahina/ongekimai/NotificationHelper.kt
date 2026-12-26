@@ -10,22 +10,15 @@ import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import java.util.*
+import java.util.Calendar
 
 object NotificationHelper {
+
+    private const val TAG = "NotificationHelper"
 
     fun createNotificationChannel(context: Context) {
         val notificationManager =
             context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
-        try {
-            val existingChannels = notificationManager.notificationChannels
-            for (channel in existingChannels) {
-                notificationManager.deleteNotificationChannel(channel.id)
-            }
-        } catch (e: Exception) {
-            Log.e("Notification", "チャンネルの削除中にエラーが発生しました", e)
-        }
 
         val channel1 = NotificationChannel(
             "mia_login_channel",
@@ -47,44 +40,62 @@ object NotificationHelper {
     }
 
     fun scheduleDailyReminder(context: Context) {
-        val credentialManager = CredentialManager(context)
-        val alarmManager = context.getSystemService(ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, ReminderReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context, 0, intent, PendingIntent.FLAG_IMMUTABLE
-        )
-
-        if (!credentialManager.isReminderEnabled()) {
-            alarmManager.cancel(pendingIntent)
-            return
-        }
-
-        val hour = credentialManager.getReminderHour()
-        val minute = credentialManager.getReminderMinute()
-
-        val calendar = Calendar.getInstance().apply {
-            timeInMillis = System.currentTimeMillis()
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-        }
-
-        if (calendar.timeInMillis <= System.currentTimeMillis() + 10000) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1)
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                calendar.timeInMillis,
-                pendingIntent
+        try {
+            val appContext = context.applicationContext
+            val credentialManager = CredentialManager(appContext)
+            val alarmManager = appContext.getSystemService(ALARM_SERVICE) as AlarmManager
+            val intent = Intent(appContext, ReminderReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                appContext,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                calendar.timeInMillis,
-                pendingIntent
-            )
+
+            if (!credentialManager.isReminderEnabled()) {
+                alarmManager.cancel(pendingIntent)
+                return
+            }
+
+            val hour = credentialManager.getReminderHour()
+            val minute = credentialManager.getReminderMinute()
+
+            val calendar = Calendar.getInstance().apply {
+                timeInMillis = System.currentTimeMillis()
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            if (calendar.timeInMillis <= System.currentTimeMillis() + 10000) {
+                calendar.add(Calendar.DAY_OF_YEAR, 1)
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    calendar.timeInMillis,
+                    pendingIntent
+                )
+            } else {
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        calendar.timeInMillis,
+                        pendingIntent
+                    )
+                } catch (se: SecurityException) {
+                    Log.w(TAG, "Exact alarm permission revoked; falling back to inexact alarm", se)
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        calendar.timeInMillis,
+                        pendingIntent
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to schedule daily reminder", e)
         }
     }
 

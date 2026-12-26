@@ -3,38 +3,51 @@
     <PreferenceCategory app:title="ログイン情報">
         <EditTextPreference
             app:key="sega_id"
+            app:persistent="false"
             app:title="SEGA ID"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="sega_pass"
+            app:persistent="false"
             app:title="パスワード"
-            app:useSimpleSummaryProvider="true" />
+            app:useSimpleSummaryProvider="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="OngekiScoreLog">
+    <PreferenceCategory app:title="外部ツール連携 (ブックマークレット)">
         <EditTextPreference
             app:key="score_log_js"
-            app:title="ブックマークレット設定"
+            app:persistent="false"
+            app:title="OngekiScoreLog ブックマークレット"
             app:summary="ongeki-score.netのブックマークレットを入力してください"
-            app:useSimpleSummaryProvider="true" />
+            app:useSimpleSummaryProvider="false" />
+        <EditTextPreference
+            app:key="chuni_bookmarklet_js"
+            app:persistent="false"
+            app:title="@string/pref_chuni_bookmarklet_title"
+            app:summary="@string/pref_chuni_bookmarklet_summary"
+            app:useSimpleSummaryProvider="false" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="表示設定">
         <Preference
             app:key="color_mode"
+            app:persistent="false"
             app:title="カラーモード"
             app:useSimpleSummaryProvider="false" />
         <Preference
             app:key="default_webview"
+            app:persistent="false"
             app:title="デフォルトのWebView"
             app:useSimpleSummaryProvider="false" />
         <EditTextPreference
             app:key="intimacy_goal"
+            app:persistent="false"
             app:title="親密度目標レベル"
             app:defaultValue="800"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             app:key="copy_paste_enabled"
+            app:persistent="false"
             app:title="コピペ禁止の解除"
             app:defaultValue="true" />
     </PreferenceCategory>
@@ -42,25 +55,34 @@
     <PreferenceCategory app:title="セキュリティ">
         <SwitchPreferenceCompat
             app:key="biometric_enabled"
+            app:persistent="false"
             app:title="アプリ起動時に生体認証を行う" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="通知リマインダー">
         <SwitchPreferenceCompat
             app:key="reminder_enabled"
+            app:persistent="false"
             app:title="毎日の忘れ防止リマインダー" />
         <Preference
             app:key="reminder_time"
+            app:persistent="false"
             app:title="通知時間"
             app:dependency="reminder_enabled" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="その他">
         <Preference
+            app:key="check_update"
+            app:persistent="false"
+            app:title="@string/pref_check_update" />
+        <Preference
             app:key="oss_licenses"
+            app:persistent="false"
             app:title="オープンソースライセンス" />
         <Preference
             app:key="about_app"
+            app:persistent="false"
             app:title="@string/pref_about_title"
             app:icon="@drawable/miadda_icon" />
     </PreferenceCategory>

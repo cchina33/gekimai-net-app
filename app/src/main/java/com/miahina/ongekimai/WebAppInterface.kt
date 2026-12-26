@@ -18,13 +18,17 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun sendResults(jsonResult: String) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             try {
                 val gson = Gson()
                 val listType = object : TypeToken<List<TallyResult>>() {}.type
-                val tallyList: List<TallyResult> = gson.fromJson(jsonResult, listType)
+                val tallyList: List<TallyResult>? = gson.fromJson(jsonResult, listType)
 
-                if (tallyList.isEmpty()) {
-                    AlertDialog.Builder(activity).setMessage("プレイデータが見つかりませんでした。").setPositiveButton("OK", null).show()
+                if (tallyList.isNullOrEmpty()) {
+                    AlertDialog.Builder(activity)
+                        .setMessage("プレイデータが見つかりませんでした。")
+                        .setPositiveButton("OK", null)
+                        .show()
                     return@runOnUiThread
                 }
 
@@ -35,11 +39,18 @@ class WebAppInterface(private val activity: MainActivity) {
 
                 binding.recyclerViewTally.layoutManager = LinearLayoutManager(activity)
                 binding.recyclerViewTally.adapter = TallyAdapter(tallyList)
-                binding.recyclerViewTally.addItemDecoration(DividerItemDecoration(activity, DividerItemDecoration.VERTICAL))
+                binding.recyclerViewTally.addItemDecoration(
+                    DividerItemDecoration(activity, DividerItemDecoration.VERTICAL)
+                )
 
-                AlertDialog.Builder(activity).setTitle("プレイ集計レポート").setView(binding.root).setPositiveButton("閉じる", null).show()
+                AlertDialog.Builder(activity)
+                    .setTitle("プレイ集計レポート")
+                    .setView(binding.root)
+                    .setPositiveButton("閉じる", null)
+                    .show()
             } catch (e: Exception) {
                 Log.e("MAL_ANALYZER", "sendResults Error", e)
+                activity.showToast("プレイ集計結果の処理に失敗しました")
             }
         }
     }
@@ -50,17 +61,18 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun receiveOverPrintData(jsonResult: String) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             try {
                 val gson = Gson()
-                val data: OverPrintData = gson.fromJson(jsonResult, OverPrintData::class.java)
-                
-                // MainActivityのメソッドを呼び出してDrawerの内容を更新
+                val data: OverPrintData? = gson.fromJson(jsonResult, OverPrintData::class.java)
+                if (data == null || data.friendly_data.isEmpty()) {
+                    activity.showToast("親密度データが取得できませんでした")
+                    return@runOnUiThread
+                }
+
                 activity.updateIntimacyDrawer(data)
-                
-                // 解析完了を通知してDrawerを開く
-                activity.showToast("解析が完了しました。サイドメニューをご確認ください。")
+                activity.showToast("解析が完了しました。親密度データ表を表示します。")
                 activity.openIntimacyPage()
-                
             } catch (e: Exception) {
                 Log.e("OVER_PRINT", "解析データの処理に失敗", e)
                 activity.showToast("解析データの処理に失敗しました")
@@ -71,14 +83,24 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun sendJewelResults(jsonResult: String) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             try {
                 val gson = Gson()
                 val listType = object : TypeToken<List<String>>() {}.type
-                val jewelList: List<String> = gson.fromJson(jsonResult, listType)
+                val jewelList: List<String>? = gson.fromJson(jsonResult, listType)
+                if (jewelList.isNullOrEmpty()) {
+                    activity.showToast("ジュエル情報を取得できませんでした")
+                    return@runOnUiThread
+                }
                 val content = jewelList.joinToString("\n")
-                AlertDialog.Builder(activity).setTitle("💎 ジュエル・しずく取得結果").setMessage(content).setPositiveButton("OK", null).show()
+                AlertDialog.Builder(activity)
+                    .setTitle("💎 ジュエル・しずく取得結果")
+                    .setMessage(content)
+                    .setPositiveButton("OK", null)
+                    .show()
             } catch (e: Exception) {
                 Log.e("MAL_ANALYZER", "sendJewelResults Error", e)
+                activity.showToast("ジュエル情報の処理に失敗しました")
             }
         }
     }
@@ -86,6 +108,7 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun receiveJewelsForCalc(jewels: Int) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             activity.updateDaydreamJewels(jewels)
         }
     }
@@ -93,6 +116,7 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun showPreviewImage(imageData: String) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             if (imageData.startsWith("data:image")) activity.showImagePreviewDialog(imageData)
             else if (imageData.startsWith("blob:")) activity.handleGeneratedImage(imageData)
         }
@@ -104,6 +128,7 @@ class WebAppInterface(private val activity: MainActivity) {
     @JavascriptInterface
     fun showToast(msg: String) {
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             activity.showToast(msg)
         }
     }

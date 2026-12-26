@@ -1,5 +1,6 @@
 package com.miahina.ongekimai
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -67,6 +68,7 @@ class IntimacyAdapter(private var items: List<IntimacyResult>) :
 
     override fun getItemCount(): Int = items.size
 
+    @SuppressLint("NotifyDataSetChanged")
     fun updateData(newItems: List<IntimacyResult>, goal: Int = 800, big: Int = 0, mid: Int = 0, small: Int = 0) {
         this.goalLevel = goal
         this.heldBig = big
