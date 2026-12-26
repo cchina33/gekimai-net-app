@@ -13,5 +13,6 @@
     <string-array name="default_webview_entries">
         <item>オンゲキ(WebView)</item>
         <item>maimai(WebView)</item>
+        <item>チュウニズム(WebView)</item>
     </string-array>
 </resources>

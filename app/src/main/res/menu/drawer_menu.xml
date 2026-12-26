@@ -10,6 +10,10 @@
             android:icon="@android:drawable/ic_menu_today"
             android:title="@string/menu_maimai" />
         <item
+            android:id="@+id/nav_chunithm"
+            android:icon="@android:drawable/ic_menu_today"
+            android:title="@string/menu_chunithm" />
+        <item
             android:id="@+id/nav_intimacy"
             android:icon="@android:drawable/ic_menu_sort_by_size"
             android:title="@string/menu_intimacy" />

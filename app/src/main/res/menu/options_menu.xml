@@ -2,7 +2,19 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_home"
+        android:title="@string/action_home"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_forward"
+        android:title="@string/action_forward"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_reload"
+        android:title="@string/action_reload"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_settings"
-        android:title="設定"
+        android:title="@string/action_settings"
         app:showAsAction="never" />
 </menu>

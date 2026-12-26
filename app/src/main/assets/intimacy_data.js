@@ -2,9 +2,17 @@
     // エラーログをアプリ側に通知するための関数
     function sendError(msg) {
         console.error(msg);
+        if (window.AndroidBridge && window.AndroidBridge.logError) {
+            window.AndroidBridge.logError(msg);
+        }
         if (window.AndroidBridge && window.AndroidBridge.showToast) {
             window.AndroidBridge.showToast("解析エラー: " + msg);
         }
+    }
+
+    if (!window.location.hostname || !window.location.hostname.includes('ongeki-net.com')) {
+        sendError("オンゲキ-NET上で実行してください。");
+        return;
     }
 
     async function get(u) {
@@ -12,7 +20,16 @@
             var x = new XMLHttpRequest();
             x.open('GET', u);
             x.responseType = 'document';
-            x.onload = () => r(x.response);
+            x.timeout = 15000;
+            x.onload = () => {
+                if (x.status >= 200 && x.status < 300) {
+                    r(x.response);
+                } else {
+                    sendError("HTTPエラー (" + x.status + "): " + u);
+                    r(null);
+                }
+            };
+            x.ontimeout = () => { sendError("タイムアウト: " + u); r(null); };
             x.onerror = () => { sendError("通信失敗: " + u); r(null); };
             x.send();
         });
@@ -69,13 +86,19 @@
                 return;
             }
 
+            var friendlyData = parse(docs[0]);
+            if (!friendlyData || friendlyData.length === 0) {
+                sendError("親密度データを取得できませんでした。オンゲキ-NETにログインしているか確認してください。");
+                return;
+            }
+
             var moneyEl = docs[2].querySelector('table.t_l.f_13 tr td+td+td');
 
             // 親密度アイテム（コレクションページ）からの抽出
             var presentItems = Array.from(docs[1].querySelectorAll("span.d_ib.m_3.p_5")).map(s => s.innerText.split("個")[0]);
 
             var res = {
-                friendly_data: parse(docs[0]),
+                friendly_data: friendlyData,
                 item_big: parseInt(presentItems[2], 10) || 0,
                 item_mid: parseInt(presentItems[1], 10) || 0,
                 item_small: parseInt(presentItems[0], 10) || 0,

@@ -12,6 +12,7 @@ class ButtonPagerAdapter(
     private val onGetJewelsClick: () -> Unit,
     private val onAnalyzerClick: () -> Unit,
     private val onScoreLogClick: () -> Unit,
+    private val onChuniBookmarkletClick: () -> Unit,
     private val onSelectiveScreenshotClick: () -> Unit,
     private val onOverPrintClick: () -> Unit,
     private val onDaydreamCalcClick: () -> Unit
@@ -39,6 +40,7 @@ class ButtonPagerAdapter(
             is Page2ViewHolder -> {
                 holder.binding.btnTally.setOnClickListener { onTallyClick() }
                 holder.binding.btnScoreLog.setOnClickListener { onScoreLogClick() }
+                holder.binding.btnChuniBookmarklet.setOnClickListener { onChuniBookmarkletClick() }
             }
             is Page3ViewHolder -> {
                 holder.binding.btnSelectiveScreenshot.setOnClickListener { onSelectiveScreenshotClick() }

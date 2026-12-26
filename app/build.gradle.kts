@@ -12,8 +12,8 @@ android {
         minSdk = 29
         @Suppress("ExpiredTargetSdkVersion")
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.7.5-beta"
+        versionCode = 4
+        versionName = "0.8.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

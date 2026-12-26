@@ -1,7 +1,10 @@
 package com.miahina.ongekimai
 
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -14,12 +17,13 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
 import com.miahina.ongekimai.databinding.ActivitySettingsBinding
-import java.util.*
+import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var credentialManager: CredentialManager
+    private var updateManager: UpdateManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         credentialManager = CredentialManager(this)
@@ -30,10 +34,13 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        updateManager = UpdateManager(this)
         setSupportActionBar(binding.toolbar)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.settingsRoot) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             v.updatePadding(
                 left = systemBars.left,
                 top = systemBars.top,
@@ -50,7 +57,17 @@ class SettingsActivity : AppCompatActivity() {
                 .commit()
         }
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = "設定"
+        title = getString(R.string.action_settings)
+    }
+
+    override fun onDestroy() {
+        updateManager?.cancel()
+        updateManager = null
+        super.onDestroy()
+    }
+
+    fun checkUpdatesManually() {
+        updateManager?.checkForUpdates(manualCheck = true)
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
@@ -80,10 +97,18 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey)
             credentialManager = CredentialManager(requireContext())
+            credentialManager.clearLegacyPlaintextPreferences()
+
+            // パスワード入力をマスク
+            findPreference<EditTextPreference>("sega_pass")?.setOnBindEditTextListener { editText ->
+                editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                editText.setSelection(editText.text?.length ?: 0)
+            }
 
             // 数値入力に制限
             findPreference<EditTextPreference>("intimacy_goal")?.setOnBindEditTextListener { editText ->
-                editText.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                editText.inputType = InputType.TYPE_CLASS_NUMBER
+                editText.setSelection(editText.text?.length ?: 0)
             }
 
             // 保存処理のリスナー
@@ -91,18 +116,37 @@ class SettingsActivity : AppCompatActivity() {
                 credentialManager.saveCredentials(newValue as String, credentialManager.getPassword())
                 true
             }
-            findPreference<EditTextPreference>("sega_pass")?.setOnPreferenceChangeListener { _, newValue ->
-                credentialManager.saveCredentials(credentialManager.getId(), newValue as String)
+            findPreference<EditTextPreference>("sega_pass")?.setOnPreferenceChangeListener { pref, newValue ->
+                val newPass = newValue as String
+                credentialManager.saveCredentials(credentialManager.getId(), newPass)
+                updateConfiguredSummary(pref, newPass)
                 true
             }
-            findPreference<EditTextPreference>("score_log_js")?.setOnPreferenceChangeListener { _, newValue ->
-                credentialManager.saveScoreLogJs(newValue as String)
+            findPreference<EditTextPreference>("score_log_js")?.setOnPreferenceChangeListener { pref, newValue ->
+                val code = newValue as String
+                credentialManager.saveScoreLogJs(code)
+                updateConfiguredSummary(pref, code)
+                true
+            }
+            findPreference<EditTextPreference>("chuni_bookmarklet_js")?.setOnPreferenceChangeListener { pref, newValue ->
+                val code = newValue as String
+                credentialManager.saveChuniBookmarkletJs(code)
+                updateConfiguredSummary(pref, code)
                 true
             }
             findPreference<EditTextPreference>("intimacy_goal")?.setOnPreferenceChangeListener { _, newValue ->
-                val goal = (newValue as String).toIntOrNull() ?: 800
-                credentialManager.saveIntimacyGoal(goal)
-                true
+                val goal = (newValue as String).toIntOrNull()
+                if (goal == null || goal !in 1..9999) {
+                    Toast.makeText(
+                        requireContext(),
+                        "1〜9999の数値を入力してください",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    false
+                } else {
+                    credentialManager.saveIntimacyGoal(goal)
+                    true
+                }
             }
             findPreference<SwitchPreferenceCompat>("copy_paste_enabled")?.setOnPreferenceChangeListener { _, newValue ->
                 credentialManager.saveCopyPasteEnabled(newValue as Boolean)
@@ -136,6 +180,11 @@ class SettingsActivity : AppCompatActivity() {
                 true
             }
 
+            findPreference<Preference>("check_update")?.setOnPreferenceClickListener {
+                (activity as? SettingsActivity)?.checkUpdatesManually()
+                true
+            }
+
             findPreference<Preference>("oss_licenses")?.setOnPreferenceClickListener {
                 OpenSourceLicensesActivity.start(requireContext(), title = "オープンソースライセンス")
                 true
@@ -148,9 +197,9 @@ class SettingsActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                     "Unknown"
                 }
-                pref.summary = getString(R.string.version_format, version)
+                pref.summary = getString(R.string.version_format, version ?: "Unknown")
                 pref.setOnPreferenceClickListener {
-                    startActivity(android.content.Intent(requireContext(), AboutActivity::class.java))
+                    startActivity(Intent(requireContext(), AboutActivity::class.java))
                     true
                 }
             }
@@ -159,9 +208,23 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         private fun updateValues() {
+            val segaPass = credentialManager.getPassword()
+            val scoreLogJs = credentialManager.getScoreLogJs()
+            val chuniJs = credentialManager.getChuniBookmarkletJs()
+
             findPreference<EditTextPreference>("sega_id")?.text = credentialManager.getId()
-            findPreference<EditTextPreference>("sega_pass")?.text = credentialManager.getPassword()
-            findPreference<EditTextPreference>("score_log_js")?.text = credentialManager.getScoreLogJs()
+            findPreference<EditTextPreference>("sega_pass")?.let { pref ->
+                pref.text = segaPass
+                updateConfiguredSummary(pref, segaPass)
+            }
+            findPreference<EditTextPreference>("score_log_js")?.let { pref ->
+                pref.text = scoreLogJs
+                updateConfiguredSummary(pref, scoreLogJs)
+            }
+            findPreference<EditTextPreference>("chuni_bookmarklet_js")?.let { pref ->
+                pref.text = chuniJs
+                updateConfiguredSummary(pref, chuniJs)
+            }
             findPreference<EditTextPreference>("intimacy_goal")?.text = credentialManager.getIntimacyGoal().toString()
             findPreference<SwitchPreferenceCompat>("copy_paste_enabled")?.isChecked = credentialManager.isCopyPasteEnabled()
             findPreference<SwitchPreferenceCompat>("biometric_enabled")?.isChecked = credentialManager.isBiometricEnabled()
@@ -169,6 +232,12 @@ class SettingsActivity : AppCompatActivity() {
             updateColorModeSummary()
             updateDefaultWebViewSummary()
             updateReminderTimeSummary()
+        }
+
+        private fun updateConfiguredSummary(pref: Preference, value: String) {
+            pref.summary = getString(
+                if (value.isNotBlank()) R.string.summary_configured else R.string.summary_not_configured
+            )
         }
 
         private fun updateColorModeSummary() {
